@@ -5,6 +5,12 @@ else
 fi
 source "$DOTFILESDIR/../profile"
 
+# git-* helper scripts, run as `git <name>`
+case ":$PATH:" in
+	*":$DOTFILESDIR/../bin:"*) ;;
+	*) export PATH="$DOTFILESDIR/../bin:$PATH" ;;
+esac
+
 # emacs shortcuts
 set -o emacs
 
@@ -38,6 +44,13 @@ if [[ $- == *i* ]]; then
 		fi
 	fi
 fi
+
+# shortcuts shared with PowerShell
+while read -r _alias_name _alias_command; do
+	case "$_alias_name" in '' | '#'*) continue ;; esac
+	alias "$_alias_name=$_alias_command"
+done < "$DOTFILESDIR/../aliases"
+unset _alias_name _alias_command
 
 # general subfiles
 source "$DOTFILESDIR/basic"

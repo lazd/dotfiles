@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Remove the worktree for a branch, from any worktree of the repo. Only forces
+# removal (e.g. when submodules are present) if everything in it is clean.
+# Usage: git wt-rm <branch-name>
+
+if [ -z "${1:-}" ]; then
+  echo "Error: Please provide a branch name." >&2
+  echo "Usage: delworktree <branch-name>" >&2
+  exit 1
+fi
+
+# Find the worktree for that branch
+folder="" wt_path=""
+while IFS= read -r line; do
+  case "$line" in
+    "worktree "*) wt_path="${line#worktree }" ;;
+    "branch refs/heads/$1") folder="$wt_path" ;;
+  esac
+done < <(git worktree list --porcelain)
+
+if [ -z "$folder" ]; then
+  echo "Error: No worktree found for branch '$1'." >&2
+  exit 1
+fi
+
+# Never remove the worktree we're standing in
+if [ "$folder" = "$(git rev-parse --show-toplevel)" ]; then
+  echo "Error: '$1' is the current worktree. cd elsewhere first." >&2
+  exit 1
+fi
+
+if git worktree remove "$folder" 2>/dev/null; then
+  exit 0
+fi
+
+# Removal failed (e.g. submodules present). Only force if everything is clean.
+if [ -n "$(git -C "$folder" status --porcelain 2>/dev/null)" ]; then
+  echo "Error: Worktree '$folder' has uncommitted changes. Not removing." >&2
+  exit 1
+fi
+
+while IFS= read -r sub; do
+  [ -z "$sub" ] && continue
+  if [ -n "$(git -C "$folder/$sub" status --porcelain 2>/dev/null)" ]; then
+    echo "Error: Submodule '$sub' has uncommitted changes. Not removing." >&2
+    exit 1
+  fi
+  if [ -n "$(git -C "$folder/$sub" rev-list HEAD --not --remotes 2>/dev/null)" ]; then
+    echo "Error: Submodule '$sub' has local commits not on a remote. Not removing." >&2
+    exit 1
+  fi
+done < <(git -C "$folder" submodule foreach --quiet --recursive 'echo $displaypath' 2>/dev/null)
+
+if ! git worktree remove --force "$folder"; then
+  echo "Error: Failed to remove worktree." >&2
+  exit 1
+fi

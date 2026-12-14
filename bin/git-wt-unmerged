@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# List worktrees whose branch is not merged into the current branch, or which
+# have uncommitted changes (staged, unstaged or untracked).
+# Usage: git wt-unmerged
+
+current=$(git symbolic-ref -q HEAD)
+wt_path=""
+while IFS= read -r line; do
+  case "$line" in
+    "worktree "*) wt_path="${line#worktree }" ;;
+    "branch "*)
+      branch="${line#branch }"
+      [ "$branch" = "$current" ] && continue
+      reason=""
+      if ! git merge-base --is-ancestor "$branch" HEAD 2>/dev/null; then
+        reason="unmerged"
+      fi
+      if [ -n "$(git -C "$wt_path" status --porcelain 2>/dev/null)" ]; then
+        reason="${reason:+$reason, }uncommitted changes"
+      fi
+      [ -n "$reason" ] && echo "${wt_path}  [${branch#refs/heads/}] ($reason)"
+      ;;
+  esac
+done < <(git worktree list --porcelain)
+exit 0

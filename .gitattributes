@@ -1,0 +1,4 @@
+# Shell scripts and rc files break with CRLF, even on Windows
+* text=auto eol=lf
+*.mp3 binary
+*.wav binary

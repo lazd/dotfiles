@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Remove every worktree that `git wt-unmerged` does not list
+# (branch merged into HEAD and no uncommitted changes).
+# Usage: git wt-cleanup [-n]   (-n = dry run)
+
+dry=0
+[ "${1:-}" = "-n" ] && dry=1
+
+main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+current=$(git symbolic-ref -q HEAD)
+blocked=$(git wt-unmerged)
+wt_path=""
+
+while IFS= read -r line; do
+  case "$line" in
+    "worktree "*) wt_path="${line#worktree }" ;;
+    "branch "*)
+      branch="${line#branch }"
+      [ "$wt_path" = "$main_wt" ] && continue
+      [ "$branch" = "$current" ] && continue
+      if printf '%s\n' "$blocked" | grep -Fq -- "$wt_path  ["; then
+        echo "Skipping $(printf '%s\n' "$blocked" | grep -F -- "$wt_path  [" | head -n1)"
+        continue
+      fi
+      if [ "$dry" = 1 ]; then
+        echo "Would remove $wt_path [${branch#refs/heads/}]"
+      else
+        echo "Removing $wt_path [${branch#refs/heads/}]"
+        git wt-rm "${branch#refs/heads/}"
+      fi
+      ;;
+  esac
+done < <(git worktree list --porcelain)

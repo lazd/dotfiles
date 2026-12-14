@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Rewrite the given commit to the given unix timestamp (now if omitted).
+# Usage: git rewrite-date <commit> [timestamp]
+
+commit="${1:-}" date_timestamp="${2:-}"
+temp_branch="temp-rebasing-branch"
+current_branch="$(git rev-parse --abbrev-ref HEAD)"
+
+if [ -z "$date_timestamp" ]; then
+  date=$(date +'%a, %d %b %Y %H:%M:%S %z')
+else
+  # BSD date (macOS) takes -r <seconds>, GNU date (Linux, Git for Windows) -d @<seconds>
+  date=$(date -r "$date_timestamp" +'%a, %d %b %Y %H:%M:%S %z' 2>/dev/null ||
+    date -d "@$date_timestamp" +'%a, %d %b %Y %H:%M:%S %z')
+fi
+
+echo "$date"
+
+git checkout -b "$temp_branch" "$commit"
+GIT_COMMITTER_DATE="$date" git commit --amend --date "$date"
+git checkout "$current_branch"
+git rebase "$commit" --onto "$temp_branch"
+git branch -d "$temp_branch"

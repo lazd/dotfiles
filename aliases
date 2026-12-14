@@ -1,0 +1,47 @@
+# Shortcuts shared by bash/zsh (loaded in rc) and PowerShell (loaded in profile.ps1).
+#
+# Format: <name> <command>, one per line. Arguments are appended to the end of
+# the command. Keep commands plain (no quotes, $, pipes or ;) so both shells
+# read them the same way. Anything smarter goes in a git alias (gitconfig_base)
+# or a bin/git-* script, which every shell can call.
+# Shortcuts that must change the current shell (e.g. cd) live in each shell's
+# own file instead: see rcs/git and profile.ps1.
+
+..                     cd ..
+
+# git
+g                      git
+gs                     git status -uno
+gsd                    git status
+ga                     git add
+gd                     git diff
+gc                     git commit
+gca                    git commit --amend
+gf                     git fetch
+gp                     git push
+gpnv                   git push --no-verify
+gr                     git pull --rebase
+gl                     git log
+gb                     git checkout -b
+gbl                    git branch --sort=-committerdate
+gpl                    git pull-current
+grb                    git rebase-current
+gpr                    git rebase-current
+grbonto                git rebase-onto-current
+gpu                    git push-up
+gpunv                  git push-up --no-verify
+gdh                    git diff-commit
+ge                     git edit-commit
+gec                    git edit-continue
+gfb                    git fetch-branch
+gum                    git undo-merge
+git_wtf                git wtf
+git_clear_tags         git clear-tags
+rewrite_commit_date    git rewrite-date
+rewrite_commit_author  git rewrite-author
+
+# worktrees (worktree itself is per-shell because it cds)
+delworktree            git wt-rm
+worktreelist           git worktree list
+worktreeunmerged       git wt-unmerged
+worktreecleanup        git wt-cleanup

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Create a worktree for a new branch next to the current repo (../<repo>-<branch>)
+# and print its path. Everything else goes to stderr, so a shell wrapper can cd
+# to the output (see `worktree` in rcs/git and profile.ps1).
+# Usage: git wt-new <branch-name>
+
+if [ -z "${1:-}" ]; then
+  echo "Error: Please provide a branch name." >&2
+  echo "Usage: worktree <branch-name>" >&2
+  exit 1
+fi
+
+repo_name=$(basename "$(pwd)")
+folder="../${repo_name}-$1"
+
+if [ -e "$folder" ]; then
+  echo "Error: Folder '$folder' already exists." >&2
+  exit 1
+fi
+
+if ! git worktree add "$folder" -b "$1" >&2; then
+  echo "Error: Failed to create worktree." >&2
+  exit 1
+fi
+
+# git prints a path every shell can cd to (C:/... on Windows)
+git -C "$folder" rev-parse --show-toplevel

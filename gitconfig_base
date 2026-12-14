@@ -7,6 +7,18 @@
   ci = commit
   st = status
   p = push
+  # Helpers behind the shell shortcuts in ../aliases. Longer ones are bin/git-* scripts.
+  pull-current = "!git pull origin \"$(git symbolic-ref --short HEAD)\""
+  rebase-current = "!git pull --rebase origin \"$(git symbolic-ref --short HEAD)\""
+  rebase-onto-current = "!f() { git rebase --onto \"$1\" \"$2\" \"$(git symbolic-ref --short HEAD)\"; }; f"
+  push-up = "!git push -u origin \"$(git symbolic-ref --short HEAD)\""
+  diff-commit = "!f() { git diff \"$1~1\" \"$1\"; }; f"
+  edit-commit = "!f() { git stash; git rebase --interactive \"$1~1\"; git stash pop; }; f"
+  edit-continue = "!git stash; git rebase --continue"
+  fetch-branch = "!f() { git fetch origin \"$1:$1\"; git checkout \"$1\"; }; f"
+  undo-merge = reset --hard ORIG_HEAD
+  wtf = log --full-history --
+  clear-tags = "!git tag -l | xargs git tag -d; git fetch --tags"
 [color]
   ui = true
 [pack]
