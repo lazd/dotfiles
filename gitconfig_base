@@ -22,7 +22,8 @@
 [color]
   ui = true
 [pack]
-  windowMemory = 4096m
+  # 4096m overflows Git for Windows' 32-bit limit and breaks push
+  windowMemory = 4095m
 [delta]
   navigate = true
 [merge]
