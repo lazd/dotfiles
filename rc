@@ -19,6 +19,8 @@ export STARSHIP_CONFIG="$DOTFILESDIR/../starship.toml"
 if [[ $- == *i* ]]; then
 	if [ -n "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}${PROMPT_PURE_SSH_CONNECTION:-}" ]; then
 		export SESSION_ICON="☁️ "
+	elif [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+		export SESSION_ICON="🐧"
 	else
 		export SESSION_ICON="💻"
 	fi

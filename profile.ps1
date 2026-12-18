@@ -18,7 +18,7 @@ $env:STARSHIP_CONFIG = "$DotfilesDir\starship.toml"
 if ($env:SSH_CONNECTION) {
     $env:SESSION_ICON = [char]::ConvertFromUtf32(0x2601) + [char]0xFE0F + ' '  # cloud
 } else {
-    $env:SESSION_ICON = [char]::ConvertFromUtf32(0x1F4BB)  # laptop
+    $env:SESSION_ICON = [char]::ConvertFromUtf32(0x1FA9F)  # window
 }
 if (Get-Command starship -ErrorAction SilentlyContinue) {
     Invoke-Expression (& starship init powershell)
